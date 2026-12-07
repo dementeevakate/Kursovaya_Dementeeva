@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Мои игры · ShopLab{% endblock %}{% block breadcrumb %}МОИ ИГРЫ{% endblock %}
+{% block content %}
+<section class="page-head"><div><div class="eyebrow">CONTROL CENTER / 01</div><h1>Твоя торговая стратегия<span class="lime-dot">.</span></h1><p class="lead">Планируй закупки, управляй ценами и проверяй, как решения влияют на прибыль.</p></div><a class="button primary" href="{{ url_for('new_game') }}">＋ Создать игру</a></section>
+<div class="section-line"><span>ИГРОВЫЕ СЕССИИ</span><span class="line"></span><span class="muted">{{ games|length }} сохранено</span></div>
+{% if games %}<div class="game-grid">
+{% for game in games %}<article class="game-card {% if game.status=='finished' %}completed{% endif %}">
+  <div class="card-top"><span class="scenario-icon">{% if 'Дефицит' in game.name %}↗{% else %}◈{% endif %}</span><span class="state-pill {% if game.status=='finished' %}done{% endif %}">{% if game.status=='finished' %}Завершена{% else %}В процессе{% endif %}</span></div>
+  <div class="card-kicker">СИМУЛЯЦИЯ · {{ game.completed_weeks }}/8 НЕДЕЛЬ</div><h2>{{ game.name }}</h2>
+  <div class="progress"><span style="width:{{ (game.completed_weeks/8*100)|int }}%"></span></div>
+  <div class="card-metrics"><div><small>ДЕНЬГИ</small><strong>{{ game.cash_cents|money }}</strong></div><div><small>ПРИБЫЛЬ</small><strong class="{% if game.profit_cents < 0 %}negative{% else %}positive{% endif %}">{{ game.profit_cents|money }}</strong></div></div>
+  <a class="card-action" href="{% if game.status=='finished' %}{{ url_for('summary',game_id=game.id) }}{% else %}{{ url_for('game',game_id=game.id) }}{% endif %}">{% if game.status=='finished' %}Открыть итоги{% else %}Продолжить игру{% endif %}<span>↗</span></a>
+</article>{% endfor %}</div>
+{% else %}<div class="empty-state"><div class="empty-symbol">◈</div><h2>Пока нет игровых сессий</h2><p>Создай первую игру — у тебя будет 8 недель, чтобы вывести магазин в плюс.</p><a class="button primary" href="{{ url_for('new_game') }}">Создать первую игру</a></div>{% endif %}
+<div class="hint-strip"><span class="hint-icon">✳</span><p><b>Подсказка:</b> закупка и маркетинг оплачиваются из денег на начало недели. Выручка текущей недели появится только после проведения хода.</p><a href="{{ url_for('rules') }}">Все правила →</a></div>
+{% endblock %}
